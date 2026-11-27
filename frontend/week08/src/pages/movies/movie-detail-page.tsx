@@ -2,7 +2,8 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { isHTTPError } from "ky";
 import { getMovieDetail } from "../../api/movies/get-movie-detail";
-import { BookmarkButton } from "../../components/bookmark-button";
+import { FavoriteButton } from "../../components/movies/favorite-button";
+import { RatingSection } from "../../components/movies/rating-section";
 import { getMovieDetailErrorMessage } from "../../utils/movies/get-movie-detail-error-message";
 import {
   getTmdbBackdropUrl,
@@ -100,7 +101,7 @@ export function MovieDetailPage() {
                 ? `${Math.floor(movie.runtime / 60)}시간 ${movie.runtime % 60}분`
                 : "상영 시간 정보가 없어요."}
             </p>
-            <BookmarkButton movieId={movie.id} />
+            <FavoriteButton movieId={movie.id} />
           </div>
         </div>
       </section>
@@ -117,11 +118,12 @@ export function MovieDetailPage() {
             이미지 없음
           </div>
         )}
-        <div className="max-w-3xl">
+        <div className="w-full max-w-3xl">
           <h2 className="text-lg font-bold text-gray-900">{movie.tagline}</h2>
           <p className="mt-3 text-sm leading-6 text-gray-600">
             {movie.overview}
           </p>
+          <RatingSection movieId={movie.id} />
         </div>
       </section>
     </main>
