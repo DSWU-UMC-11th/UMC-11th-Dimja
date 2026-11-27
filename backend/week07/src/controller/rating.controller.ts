@@ -9,14 +9,13 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  Req,
   UseGuards,
 } from '@nestjs/common';
-import type { Request } from 'express'; // 데코레이터 시그니처에 쓰는 타입은 import type 이어야 합니다
 import { RatingService } from '../service/rating.service';
 import { CreateRatingDto } from '../dto/create-rating.dto';
 import { UpdateRatingDto } from '../dto/update-rating.dto';
 import { AuthGuard } from '../guard/auth.guard';
+import { LoginMember } from '../decorator/login-member.decorator';
 
 @Controller()
 export class RatingController {
@@ -32,9 +31,7 @@ export class RatingController {
   @Post('ratings')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.CREATED)
-  async create(@Req() request: Request, @Body() dto: CreateRatingDto) {
-    const memberId = request['memberId'] as number;
-
+  async create(@LoginMember() memberId: number, @Body() dto: CreateRatingDto) {
     const result = await this.ratingService.create(memberId, dto);
     return {
       isSuccess: true,
@@ -49,12 +46,10 @@ export class RatingController {
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   async update(
-    @Req() request: Request,
+    @LoginMember() memberId: number,
     @Param('ratingId', ParseIntPipe) ratingId: number,
     @Body() dto: UpdateRatingDto,
   ) {
-    const memberId = request['memberId'] as number;
-
     const result = await this.ratingService.update(memberId, ratingId, dto);
     return {
       isSuccess: true,
@@ -68,11 +63,9 @@ export class RatingController {
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   async delete(
-    @Req() request: Request,
+    @LoginMember() memberId: number,
     @Param('ratingId', ParseIntPipe) ratingId: number,
   ) {
-    const memberId = request['memberId'] as number;
-
     await this.ratingService.delete(memberId, ratingId);
     return {
       isSuccess: true,

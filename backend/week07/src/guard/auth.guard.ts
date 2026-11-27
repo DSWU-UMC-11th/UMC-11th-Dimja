@@ -42,7 +42,7 @@ export class AuthGuard implements CanActivate {
 
       // 뒤이어 실행될 컨트롤러가 꺼내 쓸 수 있도록 요청 객체에 담아둡니다.
       // sub는 문자열로 저장되므로 숫자로 바꿔줍니다.
-      request['memberId'] = Number(payload.sub);
+      request.memberId = Number(payload.sub);
     } catch (error) {
       // 만료는 사용자가 다시 로그인하면 해결되는 상황이라 따로 구분해줍니다
       if (error instanceof TokenExpiredError) {

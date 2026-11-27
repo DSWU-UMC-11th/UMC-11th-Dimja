@@ -7,13 +7,12 @@ import {
   Param,
   Patch,
   Post,
-  Req,
   UseGuards,
 } from '@nestjs/common';
-import type { Request } from 'express'; // 데코레이터 시그니처에 쓰는 타입은 import type 이어야 합니다
 import { CreateMemberDto } from '../dto/create-member.dto';
 import { MemberUpdateRequestDto } from '../dto/member-update-request.dto';
 import { AuthGuard } from '../guard/auth.guard';
+import { LoginMember } from '../decorator/login-member.decorator';
 import { MemberService } from '../service/member.service';
 
 @Controller('members')
@@ -44,10 +43,8 @@ export class MemberController {
 
   @Get('me')
   @UseGuards(AuthGuard) // 이 줄이 없으면 토큰 없이도 호출됩니다
-  async getMyInfo(@Req() request: Request) {
-    // Guard가 request["memberId"]에 담아둔 값을 꺼냅니다
-    const memberId = request['memberId'] as number;
-
+  async getMyInfo(@LoginMember() memberId: number) {
+    // @LoginMember()가 Guard가 담아둔 로그인 회원 id를 꺼내줍니다
     const result = await this.memberService.getMyInfo(memberId);
     return {
       isSuccess: true,
@@ -60,11 +57,9 @@ export class MemberController {
   @Patch('me')
   @UseGuards(AuthGuard)
   async updateMyInfo(
-    @Req() request: Request,
+    @LoginMember() memberId: number,
     @Body() dto: MemberUpdateRequestDto,
   ) {
-    const memberId = request['memberId'] as number;
-
     const result = await this.memberService.updateMyInfo(memberId, dto);
     return {
       isSuccess: true,
